@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Main Character Moment</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+        
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #0a0a0a;
+            font-family: 'Inter', sans-serif;
+            color: #ddd;
+        }
+        
+        #scene {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(180deg, #1a0f2e 0%, #0a0a1f 100%);
+            overflow: hidden;
+        }
+        
+        #city {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 65%;
+            background: 
+                linear-gradient(transparent, rgba(255, 60, 160, 0.18)),
+                repeating-linear-gradient(90deg, transparent, transparent 38px, rgba(0, 255, 240, 0.09) 38px, rgba(0, 255, 240, 0.09) 40px);
+            box-shadow: 0 0 140px rgba(180, 80, 220, 0.45) inset;
+        }
+        
+        #window {
+            position: absolute;
+            inset: 0;
+            background: rgba(15, 25, 55, 0.78);
+            box-shadow: inset 0 0 90px rgba(0,0,0,0.95);
+            overflow: hidden;
+        }
+        
+        .rain {
+            position: absolute;
+            width: 2px;
+            height: 90px;
+            background: linear-gradient(transparent, rgba(200, 230, 255, 0.85));
+            opacity: 0.65;
+            animation: fall linear infinite;
+        }
+        
+        @keyframes fall {
+            to { transform: translateY(130vh); }
+        }
+        
+        #grain {
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(255,255,255,0.035) 2px, rgba(255,255,255,0.035) 4px);
+            pointer-events: none;
+            animation: grain 0.9s steps(8) infinite;
+            mix-blend-mode: overlay;
+        }
+        
+        @keyframes grain {
+            0% { background-position: 0 0; }
+            100% { background-position: 120px 120px; }
+        }
+        
+        #character {
+            position: absolute;
+            left: 48%;
+            bottom: 22%;
+            width: 290px;
+            filter: drop-shadow(0 35px 50px rgba(0,0,0,0.85));
+            cursor: pointer;
+        }
+        
+        svg {
+            width: 100%;
+            filter: brightness(0.88) contrast(1.15);
+        }
+        
+        #desk {
+            position: absolute;
+            left: 38%;
+            bottom: 16%;
+            width: 440px;
+            height: 130px;
+            background: linear-gradient(#2c2c2c, #1e1e1e);
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.75);
+        }
+        
+        #mug {
+            position: absolute;
+            left: 68%;
+            bottom: 30%;
+            width: 62px;
+            height: 72px;
+            background: #3a2a1f;
+            border-radius: 12px 12px 35px 35px;
+            cursor: pointer;
+            box-shadow: 0 12px 25px rgba(0,0,0,0.65);
+        }
+        
+        #laptop {
+            position: absolute;
+            left: 42%;
+            bottom: 29%;
+            width: 95px;
+            height: 58px;
+            background: #0f0f0f;
+            border: 6px solid #222;
+            border-radius: 6px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(0, 255, 200, 0.25);
+        }
+        
+        #steam {
+            position: absolute;
+            left: 50%;
+            bottom: 98%;
+            font-size: 26px;
+            opacity: 0;
+            pointer-events: none;
+            color: #ddd;
+        }
+        
+        #headlight {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent 25%, rgba(255,245,190,0.28) 48%, transparent 72%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        #overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.45);
+            z-index: 10;
+        }
+        
+        #start-btn {
+            padding: 16px 48px;
+            font-size: 19px;
+            background: rgba(255,255,255,0.08);
+            border: 2px solid rgba(255,190,90,0.7);
+            color: #ffcc99;
+            border-radius: 6px;
+            cursor: pointer;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s;
+        }
+        
+        #start-btn:hover {
+            background: rgba(255,200,100,0.15);
+            transform: scale(1.05);
+        }
+        
+        #title {
+            position: absolute;
+            top: 38px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 29px;
+            letter-spacing: 5px;
+            color: rgba(255, 215, 110, 0.75);
+            text-shadow: 0 0 25px rgba(255, 170, 70, 0.6);
+            pointer-events: none;
+            z-index: 5;
+        }
+    </style>
+</head>
+<body>
+    <div id="scene">
+        <div id="city"></div>
+        <div id="window"></div>
+        
+        <div id="title">MAIN CHARACTER MOMENT</div>
+        
+        <!-- Character -->
+        <div id="character">
+            <svg viewBox="0 0 290 340" xmlns="http://www.w3.org/2000/svg" id="svg-char">
+                <defs>
+                    <linearGradient id="screenGlow" x1="30%" y1="20%" x2="80%" y2="90%">
+                        <stop offset="0%" stop-color="#00ffcc"/>
+                        <stop offset="100%" stop-color="#ff44aa"/>
+                    </linearGradient>
+                </defs>
+                <!-- Chair/Body -->
+                <rect x="82" y="155" width="128" height="165" rx="25" fill="#0f0f0f" opacity="0.95"/>
+                <!-- Head -->
+                <ellipse id="head" cx="146" cy="118" rx="39" ry="44" fill="#1c1c1c"/>
+                <!-- Shoulders -->
+                <path d="M92 175 Q146 205 200 175" fill="none" stroke="#111" stroke-width="58" stroke-linecap="round"/>
+                <!-- Arms -->
+                <line x1="105" y1="190" x2="88" y2="255" stroke="#111" stroke-width="29" stroke-linecap="round"/>
+                <line x1="187" y1="190" x2="205" y2="248" stroke="#111" stroke-width="29" stroke-linecap="round"/>
+                <!-- Laptop on desk (part of character for glow) -->
+                <rect x="102" y="225" width="88" height="62" rx="5" fill="#0a0a0a"/>
+                <rect x="112" y="232" width="68" height="48" fill="url(#screenGlow)" opacity="0.75"/>
+            </svg>
+        </div>
+        
+        <div id="desk"></div>
+        
+        <!-- Coffee mug -->
+        <div id="mug">
+            <div id="steam">☁︎ ☁︎ ☁︎</div>
+        </div>
+        
+        <!-- Laptop (separate clickable) -->
+        <div id="laptop"></div>
+        
+        <!-- Headlight sweep -->
+        <div id="headlight"></div>
+        
+        <div id="grain"></div>
+        
+        <div id="overlay">
+            <button id="start-btn">START THE MOMENT</button>
+        </div>
+    </div>
+
+    <script>
+        const scene = document.getElementById('scene');
+        let voicesLoaded = false;
+
+        function loadVoices() {
+            return new Promise(resolve => {
+                let voices = speechSynthesis.getVoices();
+                if (voices.length > 0) {
+                    voicesLoaded = true;
+                    resolve(voices);
+                    return;
+                }
+                speechSynthesis.onvoiceschanged = () => {
+                    voices = speechSynthesis.getVoices();
+                    voicesLoaded = true;
+                    resolve(voices);
+                };
+            });
+        }
+
+        function getBestVoice() {
+            const voices = speechSynthesis.getVoices();
+            // Prioritize natural, slightly lower male voices
+            return voices.find(v => 
+                (v.name.includes('Google') || v.name.includes('US English') || v.name.toLowerCase().includes('premium')) &&
+                !v.name.toLowerCase().includes('female')
+            ) || voices.find(v => v.lang.startsWith('en')) || voices[0];
+        }
+
+        function speak(text, rate = 0.96, pitch = 0.91) {
+            if (!('speechSynthesis' in window)) return;
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            const voice = getBestVoice();
+            if (voice) utterance.voice = voice;
+            
+            utterance.rate = rate;
+            utterance.pitch = pitch;
+            utterance.volume = 0.93;
+            
+            speechSynthesis.speak(utterance);
+            return utterance;
+        }
+
+        // Create rain drops
+        function createRain() {
+            const windowEl = document.getElementById('window');
+            for (let i = 0; i < 95; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'rain';
+                drop.style.left = Math.random() * 100 + 'vw';
+                drop.style.animationDuration = (Math.random() * 0.55 + 0.45) + 's';
+                drop.style.animationDelay = '-' + Math.random() * 3 + 's';
+                drop.style.opacity = Math.random() * 0.4 + 0.55;
+                windowEl.appendChild(drop);
+            }
+        }
+
+        // Character animations - breathing, subtle movements
+        function animateCharacter() {
+            const head = document.getElementById('head');
+            
+            // Breathing
+            gsap.to(head, {
+                y: -7,
+                duration: 3.8,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+            });
+            
+            // Occasional tired head movements
+            setInterval(() => {
+                if (Math.random() > 0.6) {
+                    gsap.to(head, {
+                        rotation: (Math.random() * 5 - 2.5),
+                        duration: 1.4,
+                        ease: "power1.inOut",
+                        onComplete: () => gsap.to(head, { rotation: 0, duration: 2.1 })
+                    });
+                }
+            }, 5200);
+        }
+
+        // Cinematic slow zoom
+        function cinematicZoom() {
+            gsap.to(scene, {
+                scale: 1.085,
+                duration: 32,
+                ease: "none"
+            });
+        }
+
+        // Random headlight sweeps
+        function headlightSweeps() {
+            const hl = document.getElementById('headlight');
+            setInterval(() => {
+                if (Math.random() > 0.4) {
+                    gsap.fromTo(hl, 
+                        { opacity: 0, x: "-80%" },
+                        { 
+                            opacity: 0.32, 
+                            x: "90%", 
+                            duration: 1.6 + Math.random() * 1.2, 
+                            ease: "power2.out",
+                            onComplete: () => gsap.to(hl, { opacity: 0, duration: 0.8 })
+                        }
+                    );
+                }
+            }, 6500);
+        }
+
+        // Main monologue - very relatable
+        function playMainMonologue() {
+            cinematicZoom();
+            speak(
+                "Man... another night like this. Rain hitting the window, city lights blurring outside. " +
+                "I'm exhausted, but I can't stop. There's this quiet voice in my head that keeps saying 'just one more hour'. " +
+                "Everyone else is sleeping. I'm here trying to build something that matters. " +
+                "It feels lonely sometimes, but also... kinda powerful. Like I'm the only one awake enough to chase it.",
+                0.94, 0.90
+            );
+        }
+
+        // Interactions
+        function addInteractions() {
+            // Coffee mug - comfort / small win
+            document.getElementById('mug').addEventListener('click', () => {
+                const steam = document.getElementById('steam');
+                gsap.to(steam, {opacity: 0.85, y: -40, duration: 2.4, ease: "power2.out"});
+                gsap.to(steam, {opacity: 0, y: 0, duration: 1.6, delay: 2.2});
+                
+                speak("That warm coffee hit... reminds me I'm still in the game. Small rituals keep me going.", 1.0, 0.89);
+            });
+
+            // Laptop - grind / motivation
+            document.getElementById('laptop').addEventListener('click', () => {
+                speak("Staring at this screen again. Code, ideas, revisions. It’s draining... but every line I write gets me closer to the version of me I want to become.", 0.97, 0.93);
+            });
+
+            // Character head click - sigh / pep talk
+            document.getElementById('character').addEventListener('click', () => {
+                const head = document.getElementById('head');
+                gsap.to(head, {rotation: -6, duration: 0.6, yoyo: true, repeat: 1});
+                
+                speak("Deep breath. You've made it through tougher nights. Keep going. You've got this.", 0.95, 0.88);
+            });
+
+            // Window area click - city reflection (click anywhere on the left/right side)
+            document.getElementById('window').addEventListener('click', (e) => {
+                if (e.clientX < window.innerWidth * 0.35 || e.clientX > window.innerWidth * 0.65) {
+                    speak("Look at that city out there... millions of people, all chasing something. Makes you feel small, but also connected somehow.", 0.93, 0.91);
+                }
+            });
+        }
+
+        // Start everything
+        document.getElementById('start-btn').addEventListener('click', async () => {
+            const overlay = document.getElementById('overlay');
+            overlay.style.opacity = '0';
+            
+            setTimeout(() => overlay.style.display = 'none', 1000);
+            
+            await loadVoices();  // ensure voices are ready
+            playMainMonologue();
+        });
+
+        // Initialize
+        window.onload = () => {
+            createRain();
+            animateCharacter();
+            headlightSweeps();
+            addInteractions();
+            
+            // Preload voices
+            loadVoices();
+            
+            // Gentle ambient pulse
+            gsap.to("#city", {
+                boxShadow: "0 0 170px rgba(200, 70, 230, 0.52)",
+                duration: 16,
+                repeat: -1,
+                yoyo: true,
+                ease: "sine.inOut"
+            });
+        };
+    </script>
+</body>
+</html>
